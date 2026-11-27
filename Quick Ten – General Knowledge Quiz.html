@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quick Ten – General Knowledge Quiz</title>
+<style>
+:root{--bg:#EEF2F6;--surface:#fff;--ink:#14213D;--muted:#5B6678;--accent:#FFB400;--accent-ink:#14213D;--good:#17855A;--bad:#C8402A;--line:#CBD5E1;--goodbg:#DDF3E8;--badbg:#FBE3DD;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1626;--surface:#17233A;--ink:#EAF0FA;--muted:#9AA8BF;--accent:#FFC83D;--accent-ink:#14213D;--good:#3DD68C;--bad:#FF7A5F;--line:#2B3B57;--goodbg:#12392B;--badbg:#44211B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1626;--surface:#17233A;--ink:#EAF0FA;--muted:#9AA8BF;--accent:#FFC83D;--accent-ink:#14213D;--good:#3DD68C;--bad:#FF7A5F;--line:#2B3B57;--goodbg:#12392B;--badbg:#44211B;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:20px 16px 32px}
+h1{font-size:clamp(2.6rem,12vw,4rem);line-height:.95;margin:8px 0 12px;font-weight:800;letter-spacing:-.03em}
+p{line-height:1.5;margin:0 0 12px}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:14px 22px;font-weight:700;font-size:1.05rem}
+.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.rules{padding:0;margin:18px 0;list-style:none;display:grid;gap:8px}
+.rules li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.score b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:4px;margin:12px 0}
+.seg{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.seg.cur{background:var(--muted)}
+.seg.ok{background:var(--good)}
+.seg.no{background:var(--bad)}
+.timer{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.tnum{font-size:3.4rem;font-weight:800;line-height:1;min-width:2.2ch;font-variant-numeric:tabular-nums}
+.track{flex:1;height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar{height:100%;width:100%;background:var(--accent);border-radius:8px;transition:background .2s}
+.low .bar{background:var(--bad)}
+.low .tnum{color:var(--bad)}
+.question{font-size:clamp(1.4rem,5.5vw,1.9rem);line-height:1.2;font-weight:700;margin:0 0 18px;min-height:3.6em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:14px;font-size:1.05rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+.opt:disabled{cursor:default}
+.opt.good{background:var(--goodbg);border-color:var(--good)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{min-height:1.6em;margin-top:14px;font-weight:700}
+.big{font-size:clamp(4rem,22vw,6.5rem);font-weight:800;line-height:1;letter-spacing:-.04em;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:90vw}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <h1>Quick Ten</h1>
+    <p class="muted">Ten general knowledge questions. Fifteen seconds each.</p>
+    <ul class="rules">
+      <li>Each correct answer scores 10 points, plus 1 point for every second left.</li>
+      <li>Run out of time and the question scores nothing.</li>
+      <li>Press 1–4 on a keyboard to answer faster.</li>
+    </ul>
+    <p class="muted" id="best"></p>
+    <div class="row"><button class="btn" id="go">Start quiz</button></div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="top"><span id="qn">Question 1 of 10</span><span class="score">Score <b id="sc">0</b></span></div>
+    <div class="segs" id="segs"></div>
+    <div class="timer" id="timer"><div class="tnum" id="tnum">15</div><div class="track"><div class="bar" id="bar"></div></div></div>
+    <h2 class="question" id="q"></h2>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+  </section>
+
+  <section id="end" class="hidden">
+    <p class="muted" id="verdict"></p>
+    <div class="big"><span id="fscore">0</span></div>
+    <p><b id="fcorrect">0/10</b> correct · <span id="fbest" class="muted"></span></p>
+    <div class="segs" id="fsegs"></div>
+    <div class="row">
+      <button class="btn" id="share">Share score</button>
+      <button class="btn alt" id="again">Play again</button>
+    </div>
+  </section>
+</main>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+var POOL=[
+["What is the capital city of Australia?","Canberra","Sydney","Melbourne","Perth"],
+["Which planet is known as the Red Planet?","Mars","Venus","Jupiter","Mercury"],
+["Who painted the Mona Lisa?","Leonardo da Vinci","Michelangelo","Raphael","Van Gogh"],
+["What is the chemical symbol for gold?","Au","Ag","Go","Gd"],
+["Which is the largest ocean on Earth?","Pacific","Atlantic","Indian","Arctic"],
+["How many continents are there?","7","5","6","8"],
+["Which country gave the Statue of Liberty to the USA?","France","Britain","Spain","Italy"],
+["What is the hardest natural substance?","Diamond","Quartz","Granite","Steel"],
+["Who wrote Pride and Prejudice?","Jane Austen","Charlotte Brontë","Mary Shelley","George Eliot"],
+["In which year did the Berlin Wall fall?","1989","1961","1975","1991"],
+["What is the largest mammal in the world?","Blue whale","African elephant","Giraffe","Sperm whale"],
+["What is the currency of Japan?","Yen","Won","Yuan","Ringgit"],
+["How many bones are in an adult human body?","206","180","250","312"],
+["What is the smallest prime number?","2","0","1","3"],
+["Which gas do plants absorb from the air for photosynthesis?","Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],
+["Who wrote the play Romeo and Juliet?","William Shakespeare","Christopher Marlowe","Charles Dickens","Oscar Wilde"],
+["Which is the fastest land animal?","Cheetah","Lion","Greyhound","Pronghorn"],
+["What is the capital city of Canada?","Ottawa","Toronto","Vancouver","Montreal"],
+["Which element has the atomic number 1?","Hydrogen","Helium","Oxygen","Carbon"],
+["Which planet has the most famous system of rings?","Saturn","Neptune","Mars","Mercury"],
+["Which river flows through Cairo?","Nile","Congo","Niger","Tigris"],
+["What is the largest country in the world by area?","Russia","Canada","China","USA"]
+];
+var T=15,N=10,qs,i,score,right,res,deadline,iv,locked,left;
+var $=function(id){return document.getElementById(id)};
+
+function shuffle(a){for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t}return a}
+function getBest(){try{return parseInt(localStorage.getItem("quickten-best"),10)||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem("quickten-best",String(v))}catch(e){}}
+function show(id){["start","game","end"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function segs(el){el.innerHTML="";for(var n=0;n<N;n++){var d=document.createElement("div");d.className="seg"+(res[n]===true?" ok":res[n]===false?" no":(el.id==="segs"&&n===i?" cur":""));el.appendChild(d)}}
+
+function start(){
+  qs=shuffle(POOL.slice()).slice(0,N).map(function(x){
+    return {q:x[0],o:shuffle(x.slice(1).map(function(t,n){return {t:t,c:n===0}}))};
+  });
+  i=0;score=0;right=0;res=[];
+  $("sc").textContent=0;
+  show("game");render();
+}
+
+function render(){
+  locked=false;
+  var q=qs[i];
+  $("qn").textContent="Question "+(i+1)+" of "+N;
+  $("q").textContent=q.q;
+  $("fb").textContent="";
+  $("fb").style.color="";
+  var box=$("opts");box.innerHTML="";
+  q.o.forEach(function(o,n){
+    var b=document.createElement("button");
+    b.className="opt";b.type="button";
+    b.innerHTML='<span class="k">'+"ABCD"[n]+'</span><span></span>';
+    b.lastChild.textContent=o.t;
+    b.onclick=function(){answer(n)};
+    box.appendChild(b);
+  });
+  segs($("segs"));
+  $("timer").classList.remove("low");
+  deadline=Date.now()+T*1000;
+  tick();
+  clearInterval(iv);
+  iv=setInterval(tick,100);
+}
+
+function tick(){
+  left=Math.max(0,(deadline-Date.now())/1000);
+  $("tnum").textContent=Math.ceil(left);
+  $("bar").style.width=(left/T*100)+"%";
+  $("timer").classList.toggle("low",left<=5);
+  if(left<=0){answer(-1)}
+}
+
+function answer(n){
+  if(locked)return;
+  locked=true;clearInterval(iv);
+  var q=qs[i],ok=n>=0&&q.o[n].c;
+  var btns=$("opts").children;
+  for(var k=0;k<btns.length;k++){
+    btns[k].disabled=true;
+    if(q.o[k].c)btns[k].classList.add("good");
+    else if(k===n)btns[k].classList.add("bad");
+  }
+  if(ok){
+    var pts=10+Math.ceil(left);
+    score+=pts;right++;
+    $("sc").textContent=score;
+    $("fb").textContent="Correct! +"+pts+" points";
+    $("fb").style.color="var(--good)";
+  }else{
+    $("fb").textContent=n<0?"Time’s up! No points.":"Not quite. No points.";
+    $("fb").style.color="var(--bad)";
+  }
+  res[i]=!!ok;
+  segs($("segs"));
+  setTimeout(function(){i++;if(i<N)render();else finish()},1500);
+}
+
+function verdict(r){
+  return r===10?"Perfect round!":r>=8?"Brilliant work.":r>=6?"Solid result.":r>=4?"Not bad. Try again?":"Tough round. Have another go.";
+}
+
+function finish(){
+  var prev=getBest(),isNew=score>prev;
+  if(isNew)setBest(score);
+  $("verdict").textContent=verdict(right)+(isNew&&score>0?" New best score!":"");
+  $("fscore").textContent=score;
+  $("fcorrect").textContent=right+"/"+N;
+  $("fbest").textContent="Best: "+Math.max(score,prev)+" points";
+  segs($("fsegs"));
+  show("end");
+}
+
+function shareText(){
+  var grid=res.map(function(r){return r?"🟩":"🟥"}).join("");
+  var t="I scored "+score+" points ("+right+"/"+N+") on Quick Ten!\n"+grid+"\nCan you beat me?";
+  if(/^https?:/.test(location.href))t+="\n"+location.href;
+  return t;
+}
+
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.remove("hidden");
+  clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.add("hidden")},2200);
+}
+
+function copyFallback(text){
+  try{
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    var ok=document.execCommand("copy");document.body.removeChild(ta);
+    toast(ok?"Score copied to clipboard":"Couldn’t copy. Select and copy your score manually.");
+  }catch(e){toast("Couldn’t copy. Select and copy your score manually.")}
+}
+
+function share(){
+  var text=shareText();
+  if(navigator.share){
+    navigator.share({text:text}).catch(function(err){
+      if(err&&err.name==="AbortError")return;
+      copyFallback(text);
+    });
+  }else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("Score copied to clipboard")},function(){copyFallback(text)});
+  }else{copyFallback(text)}
+}
+
+$("go").onclick=start;
+$("again").onclick=start;
+$("share").onclick=share;
+document.addEventListener("keydown",function(e){
+  if($("game").classList.contains("hidden")||locked)return;
+  var n=parseInt(e.key,10);
+  if(n>=1&&n<=4)answer(n-1);
+});
+var b=getBest();
+$("best").textContent=b?"Your best: "+b+" points":"";
+</script>
+</body>
+</html>
